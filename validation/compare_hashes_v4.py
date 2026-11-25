@@ -113,6 +113,10 @@ def compare_series_hashes(cur, args, collection, patient, study):
                 progresslogger.info("st>>             Series that are only in TCIA")
                 for series in only_tcia:
                     progresslogger.info(f"st>>              {series}")
+            if idc_tcia := set([series['SeriesInstanceUID'] for series in tcia_series]) & set([series.series_instance_uid for series in idc_series]):
+                progresslogger.info("st>>             Series that are in both TCIA and IDC")
+                for series in idc_tcia:
+                    progresslogger.info(f"st>>              {series}")
 
     tcia_series = sorted(tcia_series, key=lambda id: id['SeriesInstanceUID'])
     for series in [series for series in idc_series if series.series_instance_uid not in only_idc]:
@@ -343,7 +347,7 @@ if __name__ == '__main__':
     parser.add_argument('--only_mismatches', default=True, help='Only log mismatching hashes')
     parser.add_argument('--log_level', default=("collection, patient, study, series, instance"),
                         help='Levels at which to log')
-    parser.add_argument('--collections', default=['EA1141'], \
+    parser.add_argument('--collections', default=['CT4Harmonization-Multicentric'], \
                         help='List of collections to compare. If empty, compare all collections')
     parser.add_argument('--patients', default = [],
                         help='List of patients to compare. If empty, compare all patients')
