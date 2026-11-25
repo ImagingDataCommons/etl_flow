@@ -14,7 +14,8 @@
 # limitations under the License.
 #
 import time
-from utilities.tcia_helpers import get_hash, get_tcia_instance_hash
+# from utilities.tcia_helpers import get_hash, get_tcia_instance_hash
+from utilities.tcia_helpers_v4 import get_hash, get_tcia_instance_hash
 from utilities.tcia_helpers import  get_TCIA_studies_per_patient, get_TCIA_patients_per_collection,\
     get_TCIA_series_per_study, get_TCIA_instance_uids_per_series, get_collection_values_and_counts,\
     get_access_token

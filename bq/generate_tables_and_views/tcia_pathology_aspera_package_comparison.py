@@ -23,7 +23,7 @@ from utilities.tcia_helpers import get_tcia_collection_manager_data, get_url
 from google.cloud import bigquery
 from utilities.bq_helpers import load_BQ_from_json
 from bq.generate_tables_and_views.original_collections_metadata.gen_original_collection_metadata_comet import data_collections_metadata_schema
-from utilities.logging_config import errlogger
+from utilities.logging_config import successlogger, progresslogger, errlogger
 import settings
 
 
@@ -42,27 +42,28 @@ def compare_tables(args):
     continuing_files = merged[merged['_merge']=='both']
 
 
-    print("Dropped files:")
+    progresslogger.info("Dropped files:")
     if len(dropped_files)>0:
-        print("TCIA_collection_id    IDC_collection_id   Download_slug   Modified_download_date    Download_title")
+        progresslogger.info("TCIA_collection_id    IDC_collection_id   Download_slug   Modified_download_date    Download_title")
         for i, file in dropped_files.iterrows():
-            print(file['TCIA_collection_id_old'], ' : ', file['IDC_collection_id_old'], ' : ', file['Download_slug'], ' : ', \
-                file['Modified_download_date_old'], ' : ', file['Download_title_old'])
+            progresslogger.info(f"{file['TCIA_collection_id_old']}  :  {file['IDC_collection_id_old']} : {file['Download_slug']} : {file['Modified_download_date_old']} : {file['Download_title_old']}")
+            # progresslogger.info(file['TCIA_collection_id_old'], ' : ', file['IDC_collection_id_old'], ' : ', file['Download_slug'], ' : ', \
+            #     file['Modified_download_date_old'], ' : ', file['Download_title_old'])
 
-    print("\nAdded files:")
+    progresslogger.info("\nAdded files:")
     if len(added_files)>0:
-        print("TCIA_collection_id    IDC_collection_id   Download_slug   Modified_download_date    Download_title")
-        for i, file in added_files.iterrows():
-            print(file['TCIA_collection_id_new'], ' : ', file['IDC_collection_id_new'], ' : ', file['Download_slug'], ' : ', \
-                file['Modified_download_date_new'], ' : ', file['Download_title_new'])
+        progresslogger.info("TCIA_collection_id    IDC_collection_id   Download_slug   Modified_download_date    Download_title")
+        # for i, file in added_files.iterrows():
+        #     progresslogger.info(f"{file['TCIA_collection_id_new']}  :  {file['IDC_collection_id_new']} : {file['Download_slug']} : {file['Modified_download_date_new']} : {file['Download_title_new']}")
 
-    print("\nRevised files:")
-    print("TCIA_collection_id    IDC_collection_id    Download_slug   Modified_download_date    Download_title")
+    progresslogger.info("\nRevised files:")
+    progresslogger.info("TCIA_collection_id    IDC_collection_id    Download_slug   Modified_download_date    Download_title")
     for i, file in continuing_files.iterrows():
         if file['Aspera_URL_old'].split('context')[-1] != file['Aspera_URL_new'].split('context')[-1]:
-            print(file['TCIA_collection_id_new'], ' : ', file['IDC_collection_id_new'], ' : ', file['Download_slug'], ' : ', \
-                file['Modified_download_date_new'], ' : ', file['Download_title_new'])
-            print(f'\t\t{file["Aspera_URL_old"]} \n\t\t--> \n\t\t{file["Aspera_URL_new"]}')
+            progresslogger.info(f"{file['TCIA_collection_id_new']}  :  {file['IDC_collection_id_new']} : {file['Download_slug']} : {file['Modified_download_date_new']} : {file['Download_title_new']}")
+            # progresslogger.info(file['TCIA_collection_id_new'], ' : ', file['IDC_collection_id_new'], ' : ', file['Download_slug'], ' : ', \
+            #     file['Modified_download_date_new'], ' : ', file['Download_title_new'])
+            progresslogger.info(f'\t\t{file["Aspera_URL_old"]} \n\t\t--> \n\t\t{file["Aspera_URL_new"]}')
 
     return
 
