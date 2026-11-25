@@ -14,11 +14,76 @@
 # limitations under the License.
 #
 
-# Generate the doi_to_access BQ tables from a file
+# Generate the doi_to_access BQ tables from a file. This table enumerates the type of collections whose
+# type is not Open. Collections listed in this table will have type Cr, Defaced or Redacted. Collections
+# not listed have type Open.
 #
 import settings
 import argparse
-from bq.bq_utilities import json_file_to_bq
+from bq.bq_utilities import read_json_to_dataframe, json_file_to_bq
+from utilities.logging_config import successlogger, errlogger
+from utilities.tcia_helpers_v4 import get_all_tcia_metadata
+
+# Validate the type assignments
+def validate_type(args, json_file_path):
+    errors = 0
+
+    # Validate that collections having type Cr, have CR license
+    dfs = df[df['type'] == 'Defaced']
+    for row in dfs.itertuples():
+        collection_id = row.collection_id
+        collection_data = \
+            get_all_tcia_metadata(type='collections', query_param=f"slug={collection_id.lower().replace(' ', '-')}")['results'][0]
+        success = False
+        for download in collection_data['collection_downloads']:
+            if 'Radiology Images' in download['download type'] and download['license']['label'].startswith('CC BY '):
+                successlogger.info(collection_id)
+                success = True
+                break
+        if not success:
+            errors += 1
+            errlogger.error(collection_id)
+
+    # Validate that collections having type Cr, have CR license
+    crs = df[df['type'] == 'Cr']
+    for row in crs.itertuples():
+        collection_id = row.collection_id
+        collection_data = \
+            get_all_tcia_metadata(type='collections', query_param=f"slug={collection_id.lower().replace(' ', '-')}")['results'][0]
+        success = False
+        for download in collection_data['collection_downloads']:
+            if 'Radiology Images' in download['download type'] and download['license']['label'].startswith('CC BY-NC'):
+                successlogger.info(collection_id)
+                success = True
+                break
+        if not success:
+            errors += 1
+            errlogger.error(collection_id)
+
+    # Validate that collections having type Redacted, have CR license
+    rds = df[df['type'] == 'Redacted']
+    for row in rds.itertuples():
+        collection_id = row.collection_id
+        try:
+            collection_data = \
+                get_all_tcia_metadata(type='collections', query_param=f"slug={collection_id.lower().replace(' ', '-')}")['results'][0]
+        except Exception as exc:
+            errlogger.error(f"No Collection Manager record found for {collection_id}")
+            continue
+        success = False
+        try:
+            for download in collection_data['collection_downloads']:
+                if 'Radiology Images' in download['download type'] and download['license']['label'].startswith('NIH Controlled Data Access Policy'):
+                    successlogger.info(collection_id)
+                    success = True
+                    break
+        except Exception as exc:
+            exit(-1)
+        if not success:
+            errors += 1
+            errlogger.error(collection_id)
+
+    return errors
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
@@ -32,4 +97,7 @@ if __name__ == '__main__':
     print('args: {}'.format(args))
 
     json_file_path = f"{settings.PROJECT_PATH}/bq/generate_tables_and_views/table_generation_jsons/doi_to_access.json"
-    json_file_to_bq(args, json_file_path)
+    df = read_json_to_dataframe(json_file_path)
+    errors = validate_type(args,df)
+    if not errors:
+        json_file_to_bq(args, json_file_path)
