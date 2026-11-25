@@ -29,7 +29,7 @@ import pathlib
 import subprocess
 
 from python_settings import settings
-from preingestion.preingestion_code.populate_idc_metadata_tables_from_gcsfuse import prebuild_from_gcsfuse
+from preingestion.prior_preingestion_code.populate_idc_metadata_tables_from_gcsfuse import prebuild_from_gcsfuse
 
 from idc.models import IDC_Collection, IDC_Patient, IDC_Study, IDC_Series
 from sqlalchemy.orm import Session

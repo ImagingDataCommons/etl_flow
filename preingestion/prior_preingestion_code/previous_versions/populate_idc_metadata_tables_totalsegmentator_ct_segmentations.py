@@ -27,7 +27,7 @@ import sys
 import argparse
 
 from python_settings import settings
-from preingestion.preingestion_code.populate_idc_metadata_tables_from_manifest import prebuild_from_manifest
+from preingestion.prior_preingestion_code.populate_idc_metadata_tables_from_manifest import prebuild_from_manifest
 from google.cloud import storage
 
 if __name__ == '__main__':

@@ -29,7 +29,7 @@ import pathlib
 import subprocess
 
 from python_settings import settings
-from preingestion.preingestion_code.populate_idc_metadata_tables_from_gcsfuse import prebuild_from_gcsfuse
+from preingestion.prior_preingestion_code.populate_idc_metadata_tables_from_gcsfuse import prebuild_from_gcsfuse
 from google.cloud import storage
 
 if __name__ == '__main__':
