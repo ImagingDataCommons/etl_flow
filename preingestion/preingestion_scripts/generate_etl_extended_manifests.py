@@ -30,7 +30,7 @@ import argparse
 import settings
 
 from python_settings import settings
-from preingestion.prior_preingestion_code.populate_idc_metadata_tables_from_manifest import prebuild_from_manifest
+# from preingestion.prior_preingestion_code.populate_idc_metadata_tables_from_manifest import prebuild_from_manifest
 from google.cloud import storage, bigquery
 from bq.bq_utilities import dataframe_to_bq, get_github_directory_contents_from_comet, \
     get_data_from_comet
@@ -114,7 +114,7 @@ def get_previous_manifest_hashes():
     client = bigquery.Client()
     query = f"""
 SELECT *
-FROM `{settings.DEV_PROJECT}.{settings.BQ_DEV_INT_DATASET}.manifest_hash_map`
+FROM `{settings.DEV_PROJECT}.idc_v{settings.PREVIOUS_VERSION}_dev.manifest_hash_map`
 """
     df = client.query(query).to_dataframe()
     return df
