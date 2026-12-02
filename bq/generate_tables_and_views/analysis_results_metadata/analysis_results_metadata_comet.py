@@ -102,7 +102,9 @@ def generate_analysis_results_metadata():
             citation=data['citation'],
             provenance=dict(
                 data_contributor=data['provenance']['data_contributor'],
-                source_data_provider=data['provenance']['source_data_provider'],
+                source_data_provider=', '.join(data['provenance']['source_data_provider'])
+                    if type(data['provenance']['source_data_provider']) == list \
+                    else data['provenance']['source_data_provider'],
                 deidentification_party=data['provenance']['deidentification_party'],
                 dicom_conversion_by=data['provenance']['dicom_conversion_by']
             ),
