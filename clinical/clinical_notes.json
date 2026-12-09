@@ -841,6 +841,25 @@
         "tcia": "yes",
         "idc_id": "ea1141"
     },
+    "exact": {
+        "notes": "One csv file of clinical data",
+        "srcs": [
+            [
+                {
+                    "filenm": "ExACT_clinical_20230328.xlsx",
+                    "patientIdCol": "ExACT ID"
+                }
+            ]
+        ],
+        "tabletypes": [
+            {
+                "clinical": "clinical data"
+            }
+        ],
+        "case_id": "same",
+        "tcia": "yes",
+        "idc_id": "exact"
+    },
     "fdg_pet_ct_lesions": {
         "notes": "One csv file of clinical data",
         "srcs": [
