@@ -15,9 +15,7 @@
 #
 
 
-# Generate a manifest of uuids that are new to a version.
-# The resulting manifest is intended to be submitted to
-# DCF to detect if there are collisions with other uuids.
+# Verify the uniqueness of new UUIDs in this version
 
 import argparse
 import settings
@@ -29,30 +27,18 @@ from utilities.logging_config import successlogger, progresslogger,errlogger, wa
 from multiprocessing import Process, Queue
 
 
-def worker(input, argss):
-    # proglogger.info('p%s: Worker starting: args: %s', args.id, args )
-    # print(f'p{args.id}: Worker starting: args: {args}')
+def worker(input, args):
+    headers = {'content-type': 'application/json'}
+    url = "https://nci-crdc.datacommons.io//index/bulk/documents"
+    for uuids, group in iter(input.get, 'STOP'):
+        response = requests.post(url,headers=headers, json=uuids)
+        response.raise_for_status()
 
-    MAXTTRIES = 5
-
-    for uuids in iter(input.get, 'STOP'):
-        for uuid in uuids:
-            retry = MAXTTRIES
-            while retry:
-                res = requests.get(f'https://nci-crdc.datacommons.io/ga4gh/drs/v1/objects/dg.4DFC/{uuid}')
-                # res = requests.get(f'https://nci-crdc.datacommons.io/index/{uuid}')
-                if res.status_code == 404:
-                    successlogger.info(uuid)
-                    break
-                elif res.status_code == 200:
-                    errlogger.error(uuid)
-                    break
-                else:
-                    progresslogger.info(f'{uuid}: {res.text}, tried={MAXTTRIES - retry + 1}')
-                    sleep(pow(2,MAXTTRIES - retry + 1))
-                    retry -= 1
-            if retry == 0:
-                warninglogger.info(uuid)
+        data = response.json()
+        if data:
+            errlogger.error(f'{args.id}: UUIDs are not unique: {data}')
+        else:
+            progresslogger.info(f'{args.id}: {group}')
 
 
 def gen_revision_manifest(args):
@@ -62,17 +48,13 @@ def gen_revision_manifest(args):
         FROM `idc-dev-etl.idc_v{args.version}_dev.instance` 
         WHERE rev_idc_version = {args.version} AND excluded=False AND redacted=False
         ORDER BY uuid
-        LIMIT {args.test_size}
 
     """
 
-    # # Run a query that generates the manifest data
-    # results = query_BQ(BQ_client, args.dst_bqdataset, args.temp_table, query, write_disposition='WRITE_TRUNCATE')
-
-    # Run a query that generates the manifest data
+    # Get a list of new UUIDs
     uuids = [row['uuid'] for row in BQ_client.query(query)]
 
-    num_processes = int(min(args.processes, args.test_size/args.per_process_batch))
+    num_processes = args.processes
     processes = []
     task_queue = Queue()
 
@@ -83,12 +65,11 @@ def gen_revision_manifest(args):
             Process(group=None, target=worker, args=(task_queue, args)))
         processes[-1].start()
 
-    start = time()
-
     # Distribute the work across the task_queues
     n = 0
     while n < len(uuids):
-        task_queue.put(uuids[n: n+args.per_process_batch])
+        group = f'{n}-{n+args.per_process_batch-1}'
+        task_queue.put((uuids[n: n+len(uuids)-1],group))
         n += args.per_process_batch
 
     progresslogger.info('Primary work distribution complete; {} blobs'.format(n))
@@ -96,26 +77,19 @@ def gen_revision_manifest(args):
     # Tell child processes to stop
     for i in range(num_processes):
         task_queue.put('STOP')
-        task_queue.put('STOP')
 
     # Wait for process to terminate
     for process in processes:
         print(f'Joining process: {process.name}, {process.is_alive()}')
         process.join()
 
-    elapsed = time() - start
-    progresslogger.info(f'Test size: {args.test_size}, Processes: {num_processes}')
-    progresslogger.info(f'Elapsed time: {elapsed}s')
-    progresslogger.info(f'Overall effective rate: {args.test_size/elapsed}/s')
-    progresslogger.info(f'Per-process effective rate: {args.test_size/elapsed/num_processes}/s')
 
 if __name__ == '__main__':
     version = settings.CURRENT_VERSION
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', default=version)
-    parser.add_argument('--processes', default = 24)
-    parser.add_argument('--per_process_batch', default=100)
-    parser.add_argument('--test_size', default=12800)
+    parser.add_argument('--processes', default = 8)
+    parser.add_argument('--per_process_batch', default=20)
     args = parser.parse_args()
 
     gen_revision_manifest(args)

@@ -64,7 +64,7 @@ def worker(input, args):
             for series_uuid in series_uuids:
                 try:
                     instance_iterator = client.list_blobs(bucket, versions=False, page_size=args.batch, \
-                                     prefix=series_uuid)
+                                     prefix=series_uuid, fields="items(name),nextPageToken")
                     for page in instance_iterator.pages:
                         for blob in page:
                             successlogger.info(blob.name)
@@ -126,7 +126,6 @@ def get_found_blobs_in_bucket(args, found_series):
 
     # Tell child processes to stop
     for i in range(num_processes):
-        task_queue.put('STOP')
         task_queue.put('STOP')
     # Wait for process to terminate
     for process in processes:

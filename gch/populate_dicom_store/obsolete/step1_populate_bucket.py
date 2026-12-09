@@ -122,7 +122,7 @@ def copy_some_instances(args, client, uids, n):
             BUCKET_TRIES = 10
             for i in range(BUCKET_TRIES):
                 try:
-                    src_bucket = client.bucket(row['bucket'])
+                    src_bucket = client.bucket(row['src_bucket'])
                     src_blob = src_bucket.blob(src_blob_id)
                     break
                 except AttributeError as exc:
@@ -240,7 +240,7 @@ WITH
 
         #else
             # This instance is not new so use the public GCS bucket
-            pub_gcs_bucket) bucket
+            pub_gcs_bucket) src_bucket
         FROM
           all_instances
         WHERE pub_gcs_bucket = '{args.pub_gcs_bucket}'
@@ -251,7 +251,7 @@ WITH
     LEFT JOIN {args.dones_table_id} dones
     ON alls.dst_blob_id = dones.blob_id
     WHERE dones.blob_id IS Null
-    ORDER BY blob_id 
+    ORDER BY dst_blob_id 
     """
 
     query_job = client.query(query)
@@ -274,7 +274,7 @@ WITH
     # Populate the staging bucket
     n = dones
     for page in client.list_rows(destination, page_size=args.batch).pages:
-        uuids = [{'src_blob_id':row.src_blob_id, 'dst_blob_id':row.dst_blob_id, 'bucket':row.bucket} \
+        uuids = [{'src_blob_id':row.src_blob_id, 'dst_blob_id':row.dst_blob_id, 'src_bucket':row.src_bucket} \
             for row in page]
         if uuids:
             task_queue.put((uuids,n))
@@ -293,11 +293,12 @@ WITH
 def populate_buckets(args):
     for suffix in [
         'idc-open-idc1',
-        'idc-open-cr',
-        'idc-open-data'
+        # 'idc-open-cr',
+        # 'idc-open-data'
     ]:
         args.pub_gcs_bucket = suffix
-        args.import_bucket_name = f'dicom_store_import_v{args.version}_{suffix}'
+        # args.import_bucket_name = f'dicom_store_import_v{args.version}_{suffix}'
+        args.import_bucket_name = f'dicom_store_import_{suffix}'
         create_import_bucket(args)
         populate_import_buckets(args)
 
@@ -308,7 +309,7 @@ if __name__ == '__main__':
     parser.add_argument('--client', default=storage.Client())
     parser.add_argument('--collections', default=(), help='Collections to include. If empty, include all collections')
     parser.add_argument('--bucket_project', default='nci-idc-bigquery-data', help='Project in which to build buckets')
-    parser.add_argument('--processes', default=16)
+    parser.add_argument('--processes', default=512)
     parser.add_argument('--batch', default=100)
     parser.add_argument('--dones_table_id', default='idc-dev-etl.whc_dev.step1_dones', help='BQ table from which to import dones')
     parser.add_argument('--log_dir', default=settings.LOG_DIR)

@@ -33,7 +33,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', default=settings.CURRENT_VERSION)
     parser.add_argument('--processes', default=512)
-    parser.add_argument('--bucket', default='dicom_store_import_v25_idc-open-data', help='Actual bucket to be checked')
+    parser.add_argument('--bucket', default='dicom_store_import_idc-open-data', help='Actual bucket to be checked')
     parser.add_argument('--pub_gcs_bucket', default="idc-open-data", help="Public bucket that this bucket could populate" )
     # parser.add_argument('--src_project', default=settings.DEV_PROJECT)
     parser.add_argument('--dev_or_pub', default = 'dev', help='Validating a dev or pub bucket')

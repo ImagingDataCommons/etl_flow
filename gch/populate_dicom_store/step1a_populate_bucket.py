@@ -87,7 +87,7 @@ def build_dones_table(args):
 def delete_instances(args, client, uids, n):
     try:
         done = 0
-        dst_bucket = client.bucket(args.import_bucket_name)
+        dst_bucket = client.bucket(args.dicom_store_import_bucket_name)
         for row in uids:
             dst_blob_id = row['dst_blob_id']
             BUCKET_TRIES = 10
@@ -107,7 +107,7 @@ def delete_instances(args, client, uids, n):
                     sleep(1)
                 except NotFound as exc:
                     errlogger.error(
-                        f"p{args.id}: Blob: Source blob {row['bucket']}/{dst_blob_id} not found")
+                        f"p{args.id}: Blob: Blob {dst_bucket}/{dst_blob_id} not found")
                     break
             if i == BUCKET_TRIES:
                 errlogger.error(
@@ -132,13 +132,13 @@ def deleter(input, args):
 
 def remove_deleted_blobs(args):
     client = bigquery.Client()
-    dones = build_dones_table(args)
     query = f"""
 WITH
   deleted_instances AS (
     SELECT DISTINCT CONCAT(se_uuid, '/', i_uuid, '.dcm') dst_blob_id
     FROM `{settings.DEV_PROJECT}.idc_v{args.version}_dev.all_joined_public`
     WHERE se_final_idc_version = {args.version -1 } 
+    AND pub_gcs_bucket = '{args.public_bucket}'
     ORDER BY dst_blob_id
   )
     SELECT deleted_instances.dst_blob_id
@@ -154,7 +154,7 @@ WITH
     destination = query_job.destination
     destination = client.get_table(destination)
 
-    progresslogger.info(f'p{0}: {dones} of {dones+destination.num_rows} completed')
+    progresslogger.info(f'p{0}: {destination.num_rows} to be deleted')
 
     num_processes = args.processes
     processes = []
@@ -167,13 +167,13 @@ WITH
         processes[-1].start()
 
     # Populate the staging bucket
-    n = dones
+    n = 0
     for page in client.list_rows(destination, page_size=args.batch).pages:
         uuids = [{'dst_blob_id':row.dst_blob_id} \
             for row in page]
         if uuids:
-            task_queue.put((uuids,n))
-        n += args.batch
+            task_queue.put((uuids, n))
+        # n += args.batch
 
     # Tell child processes to stop
     for i in range(num_processes):
@@ -190,7 +190,7 @@ WITH
 def add_instances(args, client, uids, n):
     try:
         done = 0
-        dst_bucket = client.bucket(args.import_bucket_name)
+        dst_bucket = client.bucket(args.dicom_store_import_bucket_name)
         for row in uids:
             src_blob_id = row['src_blob_id']
             dst_blob_id = row['dst_blob_id']
@@ -266,82 +266,21 @@ def adder(input, args):
 
 def add_new_revised_blobs(args):
     client = bigquery.Client()
-    dones = build_dones_table(args)
-
-    # query = f"""
-# WITH
-#   revised_instances AS (
-#     SELECT se_uuid, i_uuid
-#     FROM `{settings.DEV_PROJECT}.idc_v{args.version}_dev.all_joined_public_and_current`
-#     WHERE se_rev_idc_version = {args.version} AND i_rev_idc_version <> {args.version}
-#     ORDER BY collection_id
-#   ),
-#   previous_se_uuid AS (
-#     SELECT DISTINCT ajp.se_uuid, ajp.i_uuid
-#     FROM `{settings.DEV_PROJECT}.idc_v{args.version}_dev.all_joined_public` ajp
-#     JOIN revised_instances
-#       ON ajp.i_uuid = revised_instances.i_uuid
-#     WHERE se_final_idc_version = {args.version - 1}
-#   ),
-#   all_instances AS (
-#     SELECT ajpc.*, psu.se_uuid previous_se_uuid
-#     FROM `{settings.DEV_PROJECT}.idc_v{args.version}_dev.all_joined_public_and_current` ajpc
-#     LEFT JOIN previous_se_uuid psu
-#       ON ajpc.i_uuid = psu.i_uuid
-#     WHERE se_rev_idc_version = {args.version}
-#   ),
-#   alls AS (
-#         SELECT
-#          IF(not {args.merged},
-#             # The instance is unchanged but its series has changed so the blob must be copied from the previous blob
-#             # but renamed
-#             IF(i_rev_idc_version <> {args.version} ,
-#                 CONCAT(previous_se_uuid, '/', i_uuid, '.dcm') ,
-#             #else
-#                 CONCAT(se_uuid, '/', i_uuid, '.dcm')),
-#         #else
-#             CONCAT(se_uuid, '/', i_uuid, '.dcm')) src_blob_id,
-#
-#          CONCAT(se_uuid, '/', i_uuid, '.dcm') dst_blob_id,
-#
-#         # If this series and instance are new/revised in this version and we
-#         # have not merged new instances into dev buckets, then it should be copied from a staging bucket
-#         IF(i_rev_idc_version = {args.version} and not {args.merged},
-#             # We use the premerge url prefix
-#             CONCAT('idc_v', {args.version},
-#                 '_',
-#                 i_source,
-#                 '_',
-#                 REPLACE(REPLACE(LOWER(collection_id),'-','_'), ' ','_')
-#                 ),
-#
-#         #else
-#             # This instance is not new so use the public GCS bucket
-#             pub_gcs_bucket) bucket
-#         FROM
-#           all_instances
-#         WHERE pub_gcs_bucket = '{args.pub_gcs_bucket}'
-#         {f"AND collection_id IN {args.collections}" if args.collections else ""}
-#     )
-#     SELECT alls.*
-#     FROM alls
-#     LEFT JOIN {args.dones_table_id} dones
-#     ON alls.dst_blob_id = dones.blob_id
-#     WHERE dones.blob_id IS Null
-#     ORDER BY blob_id
-#     """
-
     query = f"""
+WITH alls AS(
 SELECT
      IF(source='idc',
-        REGEXP_REPLACE(ingestion_url, r'^[^/]*/[^/]*/', ''),
+        # REGEXP_REPLACE(ingestion_url, r'^[^/]*[^/]*/[^/]*/', ''),
+        # REGEXP_REPLACE(ingestion_url, r'^gs://[0-9a-zA-Z _\-]*/', ''),
+        REGEXP_REPLACE(ingestion_url, r'^gs://[^/]*/', ''),
+        
         CONCAT(se_uuid, '/', i_uuid, '.dcm')
      ) src_blob_id,
      CONCAT(se_uuid, '/', i_uuid, '.dcm') dst_blob_id,
 
     # We use the premerge url prefix
     IF(source='idc',
-        SPLIT(ingestion_url, '/')[1],
+        SPLIT(ingestion_url, '/')[2],
         CONCAT('idc_v', {args.version}, 
             '_',
             i_source,
@@ -350,13 +289,16 @@ SELECT
             ) 
     ) bucket
 FROM `{settings.DEV_PROJECT}.idc_v{args.version}_dev.all_joined_public_and_current` ajpac
-LEFT JOIN {args.dones_table_id} dones
-ON ajpac.dst_blob_id = dones.blob_id
-WHERE dones.blob_id IS Null
-AND i_rev_idc_version = {args.version}
-AND pub_gcs_bucket = '{args.dicom_store_import_bucket_name}'
+WHERE i_rev_idc_version = {args.version}
+AND pub_gcs_bucket = '{args.public_bucket}'
 {f"AND collection_id IN {args.collections}" if args.collections else ""}
-ORDER BY collection_id, src_blob_id
+)
+SELECT * 
+FROM alls
+LEFT JOIN {args.dones_table_id} dones
+ON alls.dst_blob_id = dones.blob_id
+WHERE dones.blob_id IS Null
+ORDER BY alls.src_blob_id
 """
 
     query_job = client.query(query)
@@ -364,7 +306,7 @@ ORDER BY collection_id, src_blob_id
     destination = query_job.destination
     destination = client.get_table(destination)
 
-    progresslogger.info(f'p{0}: {dones} of {dones + destination.num_rows} completed')
+    progresslogger.info(f'p{0}: {destination.num_rows} to be added')
 
     num_processes = args.processes
     processes = []
@@ -377,7 +319,7 @@ ORDER BY collection_id, src_blob_id
         processes[-1].start()
 
     # Populate the staging bucket
-    n = dones
+    n = 0
     for page in client.list_rows(destination, page_size=args.batch).pages:
         uuids = [{'src_blob_id': row.src_blob_id, 'dst_blob_id': row.dst_blob_id, 'bucket': row.bucket} \
                  for row in page]
@@ -442,32 +384,39 @@ def renamer(input, args):
             errlogger.error(f'p{args.id}: worker, exception type: {repr(exc3)} exception {exc3}')
     return
 
+# We now rename blobs. These are blobs for which the se_uuid has changed but not the i_uuid. So, these are instances
+# in a series that was revised because one or more other instances were add, revised or retired.
+
 def rename_blobs(args):
     client = bigquery.Client()
-    dones = build_dones_table(args)
     query = f"""
 WITH old_names as (
+-- Get the names of all instances which are not retired, but which were part of a series that was revised in this version, 
+-- and which are not revised in this version 
 SELECT DISTINCT se_uuid, i_uuid 
-FROM `idc-dev-etl.{settings.BQ_DEV_INT_DATASET}.all_joined_public 
-WHERE se_final_idc_version = {settings.PREVIOUS_PREVIOUS_VERSION} AND i_final_idc_version=0 AND  i_init_idc_version != {settings.PREVIOUS_VERSION}
+FROM `idc-dev-etl.idc_v{settings.PREVIOUS_VERSION}_dev.all_joined_public_and_current`
+WHERE pub_gcs_bucket = '{args.public_bucket}'
 ),
 new_names as (
+-- Get the name of all live instances in series that are revised in this version, and which are not retired
 SELECT DISTINCT se_uuid, i_uuid FROM `idc-dev-etl.{settings.BQ_DEV_INT_DATASET}.all_joined_public`
-WHERE se_rev_idc_version = 25 and i_final_idc_version=0 and i_init_idc_version != 25
+WHERE se_rev_idc_version = {settings.CURRENT_VERSION} and i_final_idc_version=0 and i_rev_idc_version != {settings.CURRENT_VERSION}
+AND pub_gcs_bucket = '{args.public_bucket}'
 )
-select CONCAT(ons.se_uuid,'/',ons.i_uuid,'.dcm') old_name, CONCAT(nns.se_uuid,'/',nns.i_uuid,'.dcm') new_name
-from old_names ons
-join new_names nns
+select CONCAT(old_names.se_uuid,'/',old_names.i_uuid,'.dcm') old_name, CONCAT(new_names.se_uuid,'/',new_names.i_uuid,'.dcm') new_name
+from old_names
+join new_names
 ON old_names.i_uuid = new_names.i_uuid
 order by old_name
 """
 
+    breakpoint()
     query_job = client.query(query)
     result = query_job.result()
     destination = query_job.destination
     destination = client.get_table(destination)
 
-    progresslogger.info(f'p{0}: {dones} of {dones+destination.num_rows} completed')
+    progresslogger.info(f'p{0}: {destination.num_rows} to be renamed')
 
     num_processes = args.processes
     processes = []
@@ -480,7 +429,7 @@ order by old_name
         processes[-1].start()
 
     # Populate the staging bucket
-    n = dones
+    n = 0
     for page in client.list_rows(destination, page_size=args.batch).pages:
         renames = [{'old_name':row.old_name, 'new_name':row.new_name} \
             for row in page]
@@ -499,15 +448,16 @@ order by old_name
 
 
 def populate_buckets(args):
-    for suffix in [
-        'idc-open-idc1',
-        'idc-open-cr',
+    dones = build_dones_table(args)
+    for public_bucket in [
+        # 'idc-open-idc1',
+        # 'idc-open-cr',
         'idc-open-data'
     ]:
-        args.dicom_store_import_bucket_name = f'dicom_store_import_v{args.version}_{suffix}'
-        # args.pub_gcs_bucket = args.import_bucket_name
-        add_new_revised_blobs(args)
-        rename_blobs(args)
+        args.dicom_store_import_bucket_name = f'dicom_store_import_{public_bucket}'
+        args.public_bucket = public_bucket
+        # add_new_revised_blobs(args)
+        # rename_blobs(args)
         remove_deleted_blobs(args)
 
 if __name__ == '__main__':
@@ -517,7 +467,7 @@ if __name__ == '__main__':
     parser.add_argument('--client', default=storage.Client())
     parser.add_argument('--collections', default=(), help='Collections to include. If empty, include all collections')
     parser.add_argument('--bucket_project', default='nci-idc-bigquery-data', help='Project in which to build buckets')
-    parser.add_argument('--processes', default=1)
+    parser.add_argument('--processes', default=8)
     parser.add_argument('--batch', default=100)
     parser.add_argument('--dones_table_id', default='idc-dev-etl.whc_dev.step1_dones', help='BQ table from which to import dones')
     parser.add_argument('--log_dir', default=settings.LOG_DIR)

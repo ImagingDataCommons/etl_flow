@@ -157,7 +157,7 @@ if __name__ == '__main__':
         'idc-open-idc1',
         'idc-open-cr'
         ]:
-        args.staging_bucket = f'dicom_store_import_v{settings.CURRENT_VERSION}_{suffix}'
+        args.staging_bucket = f'dicom_store_import_{suffix}'
         import_buckets(args)
     duration = time()-start_time
     progresslogger.info(f'DICOM store import duration: {duration}')

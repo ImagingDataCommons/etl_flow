@@ -110,7 +110,7 @@ def ingest(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--num_processes', type=int, default=8, help="Number of concurrent processes")
+    parser.add_argument('--num_processes', type=int, default=32, help="Number of concurrent processes")
 
     parser.add_argument('--skipped_tcia_collections', nargs='*', \
             default=[
@@ -118,7 +118,6 @@ if __name__ == '__main__':
                 'A091105', 'ACNS0332', 'AHEP0731', 'AHOD0831', 'ARAR0331', 'AREN0532', 'AREN0533', 'AREN0534', 'CALGB50303',
                 'S0819',
                 'NLST',
-                'BREAST-DIAGNOSIS',
                 'Vestibular-Schwannoma-SEG',
                 'APOLLO-5-ESCA', 'APOLLO-5-LSCC', 'APOLLO-5-LUAD', 'APOLLO-5-PAAD', 'APOLLO-5-THYM', 'APOLLO-5-LUNG-MISC'],
             help='List of additional tcia collections to be skipped')

@@ -473,13 +473,12 @@ def generate_analysis_results_manifests(args, existing_hashes, collection_name_i
     return
 
 def get_collection_name_id_pairs():
-    client = bigquery.Client()
-    query = f"""
-SELECT DISTINCT collection_name, collection_id
-FROM `{settings.DEV_PROJECT}.idc_v{settings.PREVIOUS_VERSION}_dev.all_sources`
-    """
+    pairs = pd.DataFrame(columns=['collection_id', 'collection_name'])
+    collection_files = get_github_directory_contents_from_comet("collections/original", args.comet_branch)
+    for collection_file in collection_files:
+        row = get_data_from_comet(f"collections/original/{collection_file}", branch=args.comet_branch)
+        pairs.loc[len(pairs)] = [row['collection_id'], row['collection_name']]
 
-    pairs = client.query(query).to_dataframe()
     return pairs
 
 
