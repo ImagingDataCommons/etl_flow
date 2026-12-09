@@ -89,7 +89,7 @@ SELECT
     --
       series_instance_uid AS SeriesInstanceUID,
       # se_uuid AS series_uuid,
-      IF(se_rev_idc_version = {settings.CURRENT_VERSION} and i_rev_idc_version <> {settings.CURRENT_VERSION} and not False,
+      IF(se_rev_idc_version = {settings.CURRENT_VERSION} and i_rev_idc_version <> {settings.CURRENT_VERSION} and not {args.merged},
                 previous_se_uuid,
             #else
                 se_uuid) AS series_uuid,
