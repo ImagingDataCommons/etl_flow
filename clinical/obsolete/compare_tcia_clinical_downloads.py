@@ -22,7 +22,7 @@ import json
 from utilities.tcia_helpers import get_tcia_collection_manager_data, get_url
 from google.cloud import bigquery
 from utilities.bq_helpers import load_BQ_from_json
-from bq.generate_tables_and_views.original_collections_metadata.schema import data_collections_metadata_schema
+# from bq.generate_tables_and_views.original_collections_metadata.schema import data_collections_metadata_schema
 from utilities.logging_config import successlogger, progresslogger, errlogger
 import settings
 import pandas as pd
@@ -68,7 +68,7 @@ def compare_tables(args):
     if len(added_files)>0:
         successlogger.info("idc_collection_id    download_id   download_slug_name   parent_type  date_updated    download_title")
         for i, _file in added_files.iterrows():
-            successlogger.info(f"{_file['idc_collection_id_new']} : {_file['download_id']} : {_file['download_slug_new']} : {_file['parent_type']} : {_file['date_updated_new']} : {_file['download_title_new']}")
+            successlogger.info(f"{_file['idc_collection_id_new']} : {_file['download_id']} : {_file['download_slug_new']} : {_file['parent_type_new']} : {_file['date_updated_new']} : {_file['download_title_new']}")
 
     old_df['hash'] = old_df.apply(hash_df_row, axis=1)
     new_df['hash'] = new_df.apply(hash_df_row, axis=1)
