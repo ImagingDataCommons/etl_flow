@@ -51,8 +51,12 @@ WITH
     FROM
       contentSequenceLevel3
     WHERE
-      ConceptNameCodeSequence.CodeValue = "G-C0E3"
-      AND ConceptNameCodeSequence.CodingSchemeDesignator = "SRT" )
+      # Finding Site: the retired SRT code and its SNOMED CT replacement,
+      # as in measurement_groups and quantitative_measurements
+      ( ConceptNameCodeSequence.CodeValue = "G-C0E3"
+        AND ConceptNameCodeSequence.CodingSchemeDesignator = "SRT" )
+      OR ( ConceptNameCodeSequence.CodeValue = "363698007"
+        AND ConceptNameCodeSequence.CodingSchemeDesignator = "SCT" ) )
   SELECT
     findings.PatientID,
     findings.SOPInstanceUID,
@@ -95,11 +99,15 @@ ON
   contentSequenceLevel3.SOPInstanceUID = findingsAndFindingSites.SOPInstanceUID
   AND contentSequenceLevel3.measurementGroup_number = findingsAndFindingSites.measurementGroup_number
 WHERE
-  # exclude
-  ( ConceptNameCodeSequence.CodeMeaning <> "121071"
-    AND ConceptNameCodeSequence.CodingSchemeDesignator <> "DCM" ) AND # Finding
-  ( ConceptNameCodeSequence.CodeMeaning <> "G-C0E3"
-    AND ConceptNameCodeSequence.CodingSchemeDesignator <> "SRT" ) # Finding Site
+  # exclude the Finding and Finding Site items, which are returned as columns;
+  # match the code value and scheme together, so that other evaluations coded
+  # in DCM, SRT or SCT are kept
+  NOT ( ConceptNameCodeSequence.CodeValue = "121071"
+    AND ConceptNameCodeSequence.CodingSchemeDesignator = "DCM" ) # Finding
+  AND NOT ( ConceptNameCodeSequence.CodeValue = "G-C0E3"
+    AND ConceptNameCodeSequence.CodingSchemeDesignator = "SRT" ) # Finding Site
+  AND NOT ( ConceptNameCodeSequence.CodeValue = "363698007"
+    AND ConceptNameCodeSequence.CodingSchemeDesignator = "SCT" ) # Finding Site
   # correctness check: adding the below should result in a 36 rows column (4 segmented lesions, with 9 evaluations per each)
   #    AND
   #  contentSequenceLevel3.PatientID = "LIDC-IDRI-0001"
