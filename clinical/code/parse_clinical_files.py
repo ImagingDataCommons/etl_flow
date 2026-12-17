@@ -496,8 +496,12 @@ def export_meta_to_json(clinJson, filenm_meta, filenm_summary, collecs):
                         nsrc = {}
                         nsrc['srcs'] = src
                         rootfile = ORIGINAL_SRCS_PATH + colldir + '/' + src[0]
-                        nsrc['md5'] = get_md5(rootfile)
-                        src_info.append(nsrc)
+                        # Ignore if this is not a file
+                        if Path(rootfile).is_file():
+                            nsrc['md5'] = get_md5(rootfile)
+                            src_info.append(nsrc)
+                        else:
+                            progresslogger.info(f'Skipping md5 comp and appending of directory {rootfile}')
 
                     sumDic['collection_id'] = collection_id
                     sumDic['table_name'] = full_table_name
@@ -793,57 +797,23 @@ def parse_acrin_collection(clinJson, coll):
 
     pass
 
-def recursive_unzip(zip_path: str | Path, extract_to: str | Path | None = None) -> None:
-    ALLOWED_FILE_TYPE = ['csv', 'docx', 'xls', 'xlsx', 'zip']
-    zip_path = Path(zip_path)
-    # Default to extracting into a folder with the same name as the zip file
-    target_dir = Path(extract_to) if extract_to else zip_path.with_suffix("")
-    # target_dir.mkdir(parents=True, exist_ok=True)
 
-    # Only extract zips and file types that might contain clinical data
-    with zipfile.ZipFile(zip_path, "r") as zf:
-        file_names = zf.namelist()
-        # for name in file_names:
-        #     if name.rsplit('.', 1)[-1].lower() in ALLOWED_FILE_TYPE:
-        #         file_names = zf.extract(name, target_dir)
-        zf.extractall(target_dir)
-
-    # Find and extract any nested .zip files inside the extracted directory
-    target_dir = zip_path.with_suffix("")
-    for nested_zip in target_dir.rglob("*.zip"):
-        nested_target = nested_zip.with_suffix("")
-        recursive_unzip(nested_zip, nested_target)
-        nested_zip.unlink()  # Delete the inner zip file after extraction
-
-def unzip_recursively(zip_path: str | Path, output_dir: str | Path) -> None:
-    root_out = Path(output_dir).resolve()
-    # root_out.mkdir(parents=True, exist_ok=True)
-
+def unzip_recursively(zip_path: Path, output_dir: Path) -> None:
     # Extract the top-level archive first
+    # root_out = Path(output_dir).resolve()
+    ACCEPTED_EXTENSIONS = ['.csv', '.docx', '.xls', '.xlsx', '.zip']
     with zipfile.ZipFile(zip_path, "r") as zf:
-        zf.extractall(root_out)
+        filenames = zf.namelist()
+        for filename in filenames:
+            if filename.endswith('/'):
+                subdir = Path(f'{output_dir}/{filename}')
+                subdir.mkdir(parents=True, exist_ok=True)
+            else:
+                if Path(filename).suffix in ACCEPTED_EXTENSIONS:
+                    zf.extract(filename, output_dir)
+                    if Path(filename).suffix.lower() == ".zip":
+                        unzip_recursively(Path(f'{output_dir}/{filename}').resolve(), Path(f'{output_dir}/{filename}').parent.resolve())
 
-    # Queue of directories to scan for nested .zip files
-    pending_dirs = [root_out]
-
-    while pending_dirs:
-        current_dir = pending_dirs.pop()
-        for item in list(current_dir.rglob("*")):
-            if item.is_file() and item.suffix.lower() == ".zip":
-                # Extract into a dedicated directory named after the archive
-                target_subdir = item.with_suffix("")
-                target_subdir.mkdir(parents=True, exist_ok=True)
-
-                try:
-                    with zipfile.ZipFile(item, "r") as nested_zf:
-                        nested_zf.extractall(target_subdir)
-                except zipfile.BadZipFile:
-                    print(f"Skipping invalid or corrupted zip: {item}")
-                    continue
-
-                # Remove the processed nested zip so it isn't re-processed
-                item.unlink()
-                pending_dirs.append(target_subdir)
 
 def parse_conventional_collection(clinJson, coll, csrc, table_types):
     colldir = coll.replace('/', '_').replace(':', '_')
@@ -851,7 +821,9 @@ def parse_conventional_collection(clinJson, coll, csrc, table_types):
         zpfile = ORIGINAL_SRCS_PATH + colldir + '/' + clinJson[coll]['uzip']
         # with zipfile.ZipFile(zpfile) as zip_ref:
         #     zip_ref.extractall(ORIGINAL_SRCS_PATH + colldir)
-        unzip_recursively(zpfile, ORIGINAL_SRCS_PATH + colldir)
+        zip_path = Path(zpfile).resolve()
+        output_dir = Path(ORIGINAL_SRCS_PATH + colldir).resolve()
+        unzip_recursively(zip_path, output_dir)
     if csrc in clinJson[coll]:
         if 'mergeBatch' in clinJson[coll]:
             offset = len(clinJson[coll]['mergeBatch'])
@@ -1337,8 +1309,8 @@ def add_from_archive():
 
 if __name__ == "__main__":
 
-    # colls = [] # Collections to parse. Parse all collections if empty.
-    colls = ['ldct_and_projection_data'] # Collections to parse. Parse all collections if empty.
+    colls = ["exact"] # Collections to parse. Parse all collections if empty.
+    # colls = ['ldct_and_projection_data'] # Collections to parse. Parse all collections if empty.
     # colls = ['cc_radiomics_phantom_3'] # Collections to parse. Parse all collections if empty.
     dones = open(successlogger.handlers[0].baseFilename).read().splitlines()
 

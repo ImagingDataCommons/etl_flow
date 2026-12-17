@@ -15,7 +15,7 @@
 #
 
 """
-Validate that the public-datasets-idc bucket
+Validate that the S3 idc-open-data-cr bucket
 contains the expected set of blobs.
 """
 
@@ -25,21 +25,23 @@ import settings
 import builtins
 builtins.APPEND_PROGRESSLOGGER = True
 from utilities.logging_config import progresslogger
-from gcs.validate_buckets.validate_bucket_mp import check_all_instances_mp
+from gcs.validate_buckets.validate_s3_bucket_mp import check_all_instances_mp
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', default=f'{settings.CURRENT_VERSION}')
-    parser.add_argument('--processes', default=43)
-    parser.add_argument('--bucket', default='public-datasets-idc', help='Bucket to be validated')
+    parser.add_argument('--processes', default=256)
+    parser.add_argument('--bucket', default='idc-open-cr', help='IDC bucket to BQ query for expected series/instances')
+    parser.add_argument('--s3_bucket', default='idc-open-data-cr', help='Bucket to search for found instances')
     parser.add_argument('--dev_or_pub', default = 'pub', help='Validating a dev or pub bucket')
-    parser.add_argument('--premerge', default=False, help='True when performing prior to merging premerge  buckets')
     parser.add_argument('--expected_blobs', default=f'{settings.LOG_DIR}/expected_blobs.txt', help='List of blobs names expected to be in above collections')
     parser.add_argument('--found_blobs', default=f'{settings.LOG_DIR}/success.log', help='List of blobs names found in bucket')
+    parser.add_argument('--find_blobs', default=False, help='Find blobs even if found_blobs bucket is not empty')
+
     parser.add_argument('--batch', default=10000, help='Size of batch assigned to each process')
     parser.add_argument('--log_dir', default=f'/mnt/disks/idc-etl/logs/validate_open_buckets')
     args = parser.parse_args()
     print(f'args: {json.dumps(args.__dict__, indent=2)}')
 
-    check_all_instances_mp(args, premerge=args.premerge)
+    check_all_instances_mp(args)

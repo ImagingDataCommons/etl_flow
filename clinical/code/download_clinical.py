@@ -14,7 +14,7 @@ assert settings.configured
 
 if __name__ == "__main__":
     ref = {}
-    ref = {'ldct_and_projection_data':1}
+    # ref = {'ldct_and_projection_data':1}
 
     download_dir = '../downloads/downloads_' + str(settings.CURRENT_VERSION)
     print(download_dir)

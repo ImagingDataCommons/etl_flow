@@ -36,6 +36,7 @@ if __name__ == '__main__':
     parser.add_argument('--bucket', default='idc-open-idc1')
     parser.add_argument('--dev_or_pub', default = 'pub', help='Validating a dev or pub bucket')
     parser.add_argument('--found_blobs', default=f'{settings.LOG_DIR}/success.log', help='List of blobs names found in bucket')
+    parser.add_argument('--find_blobs', default=False, help='If True, always find blobs')
     parser.add_argument('--batch', default=100, help='Size of batch assigned to each process')
     # parser.add_argument('--log_dir', default=f'/mnt/disks/idc-etl/logs/validate_open_buckets')
 
