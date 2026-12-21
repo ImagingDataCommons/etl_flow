@@ -136,7 +136,7 @@ BAMF_SET={
     "bamf_aimi_annotations_liver2_ct_qa_results.csv":["hcc_tace_seg", "colorectal_liver_metastases"],
     "bamf_aimi_annotations_liver_mr_qa_results.csv":["tcga_lihc"],
     "bamf_aimi_annotations_lung_ct_qa_results.csv":["anti_pd_1_lung", "lung_pet_ct_dx", "nsclc_radiogenomics", "rider_lung_pet_ct", "tcga_luad", "tcga_lusc"],
-    "bamf_aimi_annotations_lung2_ct_qa_results.csv":["qin_lung_ct", "spie_aapm_lung_ct_challenge"],
+    "bamf_aimi_annotations_lung2_ct_qa_results.csv":["nlst", "qin_lung_ct", "spie_aapm_lung_ct_challenge"],
     "bamf_aimi_annotations_lung_fdg_pet_ct_qa_results.csv":["acrin_nsclc_fdg_pet", "anti_pd_1_lung", "lung_pet_ct_dx", "nsclc_radiogenomics", "rider_lung_pet_ct", "tcga_luad", "tcga_lusc"],
     "bamf_aimi_annotations_prostate_mr_qa_results.csv":["prostatex", "prostate_mri_us_biopsy"]
 }

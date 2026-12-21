@@ -42,7 +42,7 @@ def compare_tables(args):
 
     progresslogger.info("\n***Revised tables")
     retained_table = current_tables & previous_tables
-    for table_id in retained_table:
+    for table_id in sorted(retained_table):
         query = f"""
             SELECT BIT_XOR(FARM_FINGERPRINT(TO_JSON_STRING(t))) as table_hash
             FROM `idc-dev-etl.idc_v{settings.CURRENT_VERSION}_clinical.{table_id}` AS t

@@ -280,25 +280,32 @@
             [
                 {
                     "filenm": "calc_case_description_test_set.csv",
-                    "patientIdCol": "patient_id"
+                    "patientIdCol": "image_file_path",
+                    "case_id": "cbis_ddsm"
                 }
             ],
             [
                 {
                     "filenm": "calc_case_description_train_set.csv",
-                    "patientIdCol": "patient_id"
+                    "patientIdCol": "image_file_path",
+                    "case_id": "cbis_ddsm"
+
                 }
             ],
             [
                 {
                     "filenm": "mass_case_description_test_set.csv",
-                    "patientIdCol": "patient_id"
+                    "patientIdCol": "image_file_path",
+                    "case_id": "cbis_ddsm"
+
                 }
             ],
             [
                 {
                     "filenm": "mass_case_description_train_set.csv",
-                    "patientIdCol": "patient_id"
+                    "patientIdCol": "image_file_path",
+                    "case_id": "cbis_ddsm"
+
                 }
             ]
         ],
@@ -847,7 +854,8 @@
             [
                 {
                     "filenm": "ExACT_clinical_20230328.xlsx",
-                    "patientIdCol": "exact_id"
+                    "patientIdCol": "exact_id",
+                    "case_id": "exact"
                 }
             ]
         ],
@@ -856,7 +864,6 @@
                 "clinical": "clinical data"
             }
         ],
-        "case_id": "same",
         "tcia": "yes",
         "idc_id": "exact"
     },
@@ -1132,16 +1139,6 @@
                     "headrows": [0, 1],
                     "archive": [
                         "LDCT-and-Projection-Data_Clinical_v08_20261109/CR_Chest_v08 2026_11_09.zip"
-                    ]
-                }
-            ],
-            [
-                {
-                    "filenm": "LDCT-and-Projection-Data_Clinical_v08_20261109/CR_Head_v4 2026_07_21/Neuro_v11 2026.xlsx",
-                    "patientIdCol": "head_case",
-                    "headrows": [0, 1],
-                    "archive": [
-                        "LDCT-and-Projection-Data_Clinical_v08_20261109/CR_Head_v4 2026_07_21.zip"
                     ]
                 }
             ]
@@ -1743,7 +1740,7 @@
         ],
         "tabletypes": [
             {
-                "bamf_aimi_annotations_lung_ct_qa_results": "bamf_aimi_annotations segmentations of Lung and Nodules (3mm-30mm) from CT scans; improved model"
+                "bamf_aimi_annotations_lung2_ct_qa_results": "bamf_aimi_annotations segmentations of Lung and Nodules (3mm-30mm) from CT scans; improved model"
             }
         ],
         "tcia": "yes",
@@ -2258,6 +2255,7 @@
             [
                 {
                     "filenm": "UPENN-GBM_clinical_info_v2.1.csv",
+                    "case_id": "upenn_gbm_clinical",
                     "sheet": 0
                 }
             ],
@@ -2277,7 +2275,7 @@
                 "bamf_aimi_annotations_brain_mr_qa_results": "bamf_aimi_annotations segmentationss of brain tumor regions: necrosis, edema, enhancing"
             }
         ],
-        "case_id": "upenn-gbm",
+        "case_id": "same",
         "tcia": "yes"
     },
     "varepop_apollo": {

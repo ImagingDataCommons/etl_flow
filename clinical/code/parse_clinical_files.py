@@ -627,7 +627,7 @@ def export_meta_to_json(clinJson, filenm_meta, filenm_summary, collecs):
     f.close()
 
 
-def reform_case(case_id, colec, type):
+def reform_case(case_id, colec, type, df):
     if type == "same":
         ret = case_id
     elif type == "breast":
@@ -637,7 +637,8 @@ def reform_case(case_id, colec, type):
     elif type == "acrin format":
         ret = colec + '-' + case_id.rjust(3, '0')
     elif type == "acrin flt format":
-        ret = colec + '_' + case_id.rjust(3, '0')
+        ret = colec.replace('_Breast', '-Breast') + '_' + case_id.rjust(3, '0')
+        # ret = colec + '-' + case_id.rjust(3, '0')
     elif type == 'cc':
         prts = case_id.split('_')
         prts2 = prts[1].split('-')
@@ -658,17 +659,23 @@ def reform_case(case_id, colec, type):
         ret = 'ReMIND-' + case_id.zfill(3)
     elif type == 'ea1141':
         ret = 'EA1141-' + case_id
-    elif type == 'upenn-gbm':
+    elif type == 'upenn_gbm_clinical':
         ret = case_id[:len(case_id) - 3]
     elif type == 'spinal':
         ret = case_id
+    elif type == 'exact':
+        ret = case_id.replace('Exact', 'ExACT')
+    # elif type =='bamf_brain':
+    #     ret = case_id+'_11'
+    elif type == 'cbis_ddsm':
+        ret = case_id.split('/')[0] + '_' + str(df[df['image_file_path'] == case_id]['abnormality_id'].iloc[0])
     return ret
 
 
 def add_tcia_case_id(mergeB, tcia_coll, type):
     colId = mergeB['ptId'][0][1]
     df = mergeB['df']
-    ncaseA = df[colId].apply(lambda x: reform_case(str(x), tcia_coll, type))
+    ncaseA = df[colId].apply(lambda x: reform_case(str(x), tcia_coll, type, df))
     df.insert(0, 'dicom_patient_id', ncaseA)
     mergeB['headers']['dicom_patient_id'] = [{'attrs': [DICOM_LABEL]}]
 
@@ -1308,8 +1315,8 @@ def add_from_archive():
 
 
 if __name__ == "__main__":
-
-    colls = ["exact"] # Collections to parse. Parse all collections if empty.
+    breakpoint() # Add "bamf_aimi_annotations_lung2_ct_qa_results.csv" to nlst in clinical_notes.json
+    colls = [] # Collections to parse. Parse all collections if empty.
     # colls = ['ldct_and_projection_data'] # Collections to parse. Parse all collections if empty.
     # colls = ['cc_radiomics_phantom_3'] # Collections to parse. Parse all collections if empty.
     dones = open(successlogger.handlers[0].baseFilename).read().splitlines()
