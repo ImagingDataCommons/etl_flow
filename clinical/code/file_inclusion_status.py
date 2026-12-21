@@ -22,22 +22,34 @@
 import os
 import json
 import settings
+from utilities.logging_config import successlogger, progresslogger, errlogger
 
 if __name__ == "__main__":
-    with open("clinical_notes.json") as f:
-        clinical_notes = f.read()
+    with open("../clinical_notes.json") as f:
+        clinical_notes = json.load(f)
 
     not_found = []
-    directory_path = f'./downloads/downloads_{settings.CURRENT_VERSION}'
+    directory_path = f'../downloads/downloads_{settings.CURRENT_VERSION}'
     for root, dirs, files in os.walk(directory_path):
+        dirs.sort()
+        indent = len(root.split('/'))*"  "
+        try:
+            collection = root.split('/')[3]
+        except:
+            # Top level. No files
+            continue
+        if len(root.split('/')) >= 3:
+            level = root.rsplit('/', 1)[1]
+            progresslogger.info(f'{indent[2:]}{level}')
+        try:
+            clinical_notes_string = json.dumps(clinical_notes[collection])
+        except:
+            progresslogger.info(f'{indent}No clinical files for {level}')
+            continue
         for filename in files:
-            if clinical_notes.find(filename) == -1:
+            if clinical_notes_string.find(filename) == -1:
                 full_path = os.path.join(root, filename)
-                not_found.append(full_path)
-    not_found.sort()
-    i = 1
-    for path in not_found:
-        print(i,path)
-        i+=1
-    pass
+                progresslogger.info(f'{indent}Not found: {full_path}')
+
+
 

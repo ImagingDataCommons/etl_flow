@@ -19,8 +19,9 @@ import sys
 from os.path import join, dirname, exists
 from dotenv import load_dotenv
 
-CURRENT_VERSION=25
-PREVIOUS_VERSION=24
+CURRENT_VERSION=26
+PREVIOUS_VERSION=25
+PREVIOUS_PREVIOUS_VERSION = 24
 
 # IF MITIGATION_VERSION is not 0, logging will be to m<MITIGATION_VERSION) rather than v<CURRENT_VERSION>
 # For normal ETL purposes it should be 0
@@ -135,7 +136,7 @@ BAMF_SET={
     "bamf_aimi_annotations_liver2_ct_qa_results.csv":["hcc_tace_seg", "colorectal_liver_metastases"],
     "bamf_aimi_annotations_liver_mr_qa_results.csv":["tcga_lihc"],
     "bamf_aimi_annotations_lung_ct_qa_results.csv":["anti_pd_1_lung", "lung_pet_ct_dx", "nsclc_radiogenomics", "rider_lung_pet_ct", "tcga_luad", "tcga_lusc"],
-    "bamf_aimi_annotations_lung2_ct_qa_results.csv":["qin_lung_ct", "spie_aapm_lung_ct_challenge"],
+    "bamf_aimi_annotations_lung2_ct_qa_results.csv":["nlst", "qin_lung_ct", "spie_aapm_lung_ct_challenge"],
     "bamf_aimi_annotations_lung_fdg_pet_ct_qa_results.csv":["acrin_nsclc_fdg_pet", "anti_pd_1_lung", "lung_pet_ct_dx", "nsclc_radiogenomics", "rider_lung_pet_ct", "tcga_luad", "tcga_lusc"],
     "bamf_aimi_annotations_prostate_mr_qa_results.csv":["prostatex", "prostate_mri_us_biopsy"]
 }
@@ -151,5 +152,8 @@ ZENODO_ACCESS_TOKEN = os.environ.get('ZENODO_ACCESS_TOKEN', '')
 CREDENTIALS_PATH = os.environ.get("CREDENTIALS_PATH")
 
 GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN')
+
+AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
 
 pass

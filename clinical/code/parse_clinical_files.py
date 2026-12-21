@@ -496,8 +496,12 @@ def export_meta_to_json(clinJson, filenm_meta, filenm_summary, collecs):
                         nsrc = {}
                         nsrc['srcs'] = src
                         rootfile = ORIGINAL_SRCS_PATH + colldir + '/' + src[0]
-                        nsrc['md5'] = get_md5(rootfile)
-                        src_info.append(nsrc)
+                        # Ignore if this is not a file
+                        if Path(rootfile).is_file():
+                            nsrc['md5'] = get_md5(rootfile)
+                            src_info.append(nsrc)
+                        else:
+                            progresslogger.info(f'Skipping md5 comp and appending of directory {rootfile}')
 
                     sumDic['collection_id'] = collection_id
                     sumDic['table_name'] = full_table_name
@@ -623,7 +627,7 @@ def export_meta_to_json(clinJson, filenm_meta, filenm_summary, collecs):
     f.close()
 
 
-def reform_case(case_id, colec, type):
+def reform_case(case_id, colec, type, df):
     if type == "same":
         ret = case_id
     elif type == "breast":
@@ -633,7 +637,8 @@ def reform_case(case_id, colec, type):
     elif type == "acrin format":
         ret = colec + '-' + case_id.rjust(3, '0')
     elif type == "acrin flt format":
-        ret = colec + '_' + case_id.rjust(3, '0')
+        ret = colec.replace('_Breast', '-Breast') + '_' + case_id.rjust(3, '0')
+        # ret = colec + '-' + case_id.rjust(3, '0')
     elif type == 'cc':
         prts = case_id.split('_')
         prts2 = prts[1].split('-')
@@ -654,17 +659,23 @@ def reform_case(case_id, colec, type):
         ret = 'ReMIND-' + case_id.zfill(3)
     elif type == 'ea1141':
         ret = 'EA1141-' + case_id
-    elif type == 'upenn-gbm':
+    elif type == 'upenn_gbm_clinical':
         ret = case_id[:len(case_id) - 3]
     elif type == 'spinal':
         ret = case_id
+    elif type == 'exact':
+        ret = case_id.replace('Exact', 'ExACT')
+    # elif type =='bamf_brain':
+    #     ret = case_id+'_11'
+    elif type == 'cbis_ddsm':
+        ret = case_id.split('/')[0] + '_' + str(df[df['image_file_path'] == case_id]['abnormality_id'].iloc[0])
     return ret
 
 
 def add_tcia_case_id(mergeB, tcia_coll, type):
     colId = mergeB['ptId'][0][1]
     df = mergeB['df']
-    ncaseA = df[colId].apply(lambda x: reform_case(str(x), tcia_coll, type))
+    ncaseA = df[colId].apply(lambda x: reform_case(str(x), tcia_coll, type, df))
     df.insert(0, 'dicom_patient_id', ncaseA)
     mergeB['headers']['dicom_patient_id'] = [{'attrs': [DICOM_LABEL]}]
 
@@ -794,12 +805,32 @@ def parse_acrin_collection(clinJson, coll):
     pass
 
 
+def unzip_recursively(zip_path: Path, output_dir: Path) -> None:
+    # Extract the top-level archive first
+    # root_out = Path(output_dir).resolve()
+    ACCEPTED_EXTENSIONS = ['.csv', '.docx', '.xls', '.xlsx', '.zip']
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        filenames = zf.namelist()
+        for filename in filenames:
+            if filename.endswith('/'):
+                subdir = Path(f'{output_dir}/{filename}')
+                subdir.mkdir(parents=True, exist_ok=True)
+            else:
+                if Path(filename).suffix in ACCEPTED_EXTENSIONS:
+                    zf.extract(filename, output_dir)
+                    if Path(filename).suffix.lower() == ".zip":
+                        unzip_recursively(Path(f'{output_dir}/{filename}').resolve(), Path(f'{output_dir}/{filename}').parent.resolve())
+
+
 def parse_conventional_collection(clinJson, coll, csrc, table_types):
     colldir = coll.replace('/', '_').replace(':', '_')
     if ('uzip' in clinJson[coll]) and (csrc == 'srcs'):
         zpfile = ORIGINAL_SRCS_PATH + colldir + '/' + clinJson[coll]['uzip']
-        with zipfile.ZipFile(zpfile) as zip_ref:
-            zip_ref.extractall(ORIGINAL_SRCS_PATH + colldir)
+        # with zipfile.ZipFile(zpfile) as zip_ref:
+        #     zip_ref.extractall(ORIGINAL_SRCS_PATH + colldir)
+        zip_path = Path(zpfile).resolve()
+        output_dir = Path(ORIGINAL_SRCS_PATH + colldir).resolve()
+        unzip_recursively(zip_path, output_dir)
     if csrc in clinJson[coll]:
         if 'mergeBatch' in clinJson[coll]:
             offset = len(clinJson[coll]['mergeBatch'])
@@ -1284,8 +1315,9 @@ def add_from_archive():
 
 
 if __name__ == "__main__":
-
+    breakpoint() # Add "bamf_aimi_annotations_lung2_ct_qa_results.csv" to nlst in clinical_notes.json
     colls = [] # Collections to parse. Parse all collections if empty.
+    # colls = ['ldct_and_projection_data'] # Collections to parse. Parse all collections if empty.
     # colls = ['cc_radiomics_phantom_3'] # Collections to parse. Parse all collections if empty.
     dones = open(successlogger.handlers[0].baseFilename).read().splitlines()
 

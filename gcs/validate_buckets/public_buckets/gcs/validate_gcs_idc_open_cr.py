@@ -1,0 +1,43 @@
+#
+# Copyright 2015-2021, Institute for Systems Biology
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+"""
+Validate that the idc-open-cr bucket contains the correct instances.
+"""
+import argparse
+import json
+import settings
+
+import builtins
+builtins.APPEND_PROGRESSLOGGER = True
+from gcs.validate_buckets.validate_bucket_mp import check_all_instances_mp
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--version', default=f'{settings.CURRENT_VERSION}')
+    parser.add_argument('--processes', default=64)
+    parser.add_argument('--bucket', default='idc-open-cr')
+    parser.add_argument('--dev_or_pub', default = 'pub', help='Validating a dev or pub bucket')
+    parser.add_argument('--found_blobs', default=f'{settings.LOG_DIR}/success.log', help='List of blobs names found in bucket')
+    parser.add_argument('--find_blobs', default=False, help='If True, always find blobs')
+    parser.add_argument('--batch', default=100, help='Size of batch assigned to each process')
+    parser.add_argument('--log_dir', default=f'/mnt/disks/idc-etl/logs/validate_open_buckets')
+
+    args = parser.parse_args()
+    print(f'args: {json.dumps(args.__dict__, indent=2)}')
+
+    check_all_instances_mp(args)

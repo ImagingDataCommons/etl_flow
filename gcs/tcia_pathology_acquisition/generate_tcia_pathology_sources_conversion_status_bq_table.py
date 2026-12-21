@@ -69,7 +69,7 @@ CREATE OR REPLACE TABLE `idc-dev-etl.idc_v{settings.CURRENT_VERSION}_dev.tcia_pa
     ORDER BY collection_name, dmfn.PatientID, dmfn.StudyInstanceUID, dmfn.SeriesInstanceUID, dmfn.SOPInstanceUID
 """
     query_job = client.query(query)
-    query_job.result()
+    result = query_job.result()
     return
 
 

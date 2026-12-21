@@ -152,6 +152,7 @@ if __name__ == '__main__':
                     "dicom_derived_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "original_collections_metadata": "TABLE",
                     "qualitative_measurements": "TABLE",
@@ -167,6 +168,7 @@ if __name__ == '__main__':
                         "dicom_derived_all": "TABLE",
                         "dicom_metadata": "TABLE",
                         "dicom_metadata_curated": "TABLE",
+                        "dicom_metadata_curated_series_level": "TABLE",
                         "measurement_groups": "TABLE",
                         "original_collections_metadata": "TABLE",
                         "qualitative_measurements": "TABLE",
@@ -181,6 +183,7 @@ if __name__ == '__main__':
                         "dicom_derived_all": "TABLE",
                         "dicom_metadata": "TABLE",
                         "dicom_metadata_curated": "TABLE",
+                        "dicom_metadata_curated_series_level": "TABLE",
                         "measurement_groups": "TABLE",
                         "original_collections_metadata": "TABLE",
                         "qualitative_measurements": "TABLE",
@@ -195,6 +198,7 @@ if __name__ == '__main__':
                     "dicom_derived_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
                     "original_collections_metadata": "TABLE",
@@ -210,6 +214,7 @@ if __name__ == '__main__':
                     "dicom_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
                     "original_collections_metadata": "TABLE",
@@ -226,6 +231,7 @@ if __name__ == '__main__':
                     "dicom_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "dicom_pivot": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
@@ -245,6 +251,7 @@ if __name__ == '__main__':
                 else:
                     args.trg_dataset = f'idc_v{version}'
 
+            breakpoint()  # dicom_metadata_curated_series_level needs different handling than the other tables
             delete_instances(args, table_ids, version)
 
 

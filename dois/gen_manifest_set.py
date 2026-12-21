@@ -26,8 +26,8 @@ from dois.gen_a_manifest import dcf_manifest, s5cmd_manifest
 from google.cloud import bigquery
 import settings
 
-# Get all source_dois and versioned_source_dois of idc sourced collections and analysis results. If an analysis result,
-# also include the analysis_result_id.
+# Get source_dois and versioned_source_dois of idc-sourced collections and analysis results that are new or
+# revised in this release. If an analysis result, also include the analysis_result_id.
 def get_all_dois(idc_version):
     client = bigquery.Client()
     query = f'''
@@ -37,7 +37,7 @@ FROM `{settings.DEV_PROJECT}.{settings.BQ_DEV_INT_DATASET}.all_joined_public` aj
 LEFT JOIN `{settings.DEV_PROJECT}.{settings.BQ_DEV_INT_DATASET}.all_sources` a_s
 ON aj.source_doi = a_s.source_doi
 WHERE i_source= 'idc'
-AND aj.i_rev_idc_version = {idc_version}
+AND (aj.i_rev_idc_version = {idc_version} OR aj.i_final_idc_version = {idc_version-1})
 order by aj.source_doi, aj.collection_id
     '''
 

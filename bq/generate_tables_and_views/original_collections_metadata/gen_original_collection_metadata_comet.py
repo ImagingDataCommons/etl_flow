@@ -173,6 +173,9 @@ def add_modalities(client, collection_metadata):
                 source['ImageTypes'] = modalities[collection_name][source['source_url'].lower()]
             except:
                 errlogger.error(f'No modality for {collection_name}, {source["source_url"].lower()}')
+                source['modalities'] = ''
+                source['ImageTypes'] = ''
+
     progresslogger.info('Added modalities')
     return collection_metadata
 
@@ -207,6 +210,14 @@ def add_analysis_results_sources(client, all_collections_metadata):
                         license_short_name=source['license']['short_name']
                     ),
                     citation=source['citation'],
+                    provenance = dict(
+                        data_contributor = source['provenance']['data_contributor'],
+                        source_data_provider = ', '.join(source['provenance']['source_data_provider'])
+                             if type(source['provenance']['source_data_provider'])==list \
+                             else source['provenance']['source_data_provider'] ,
+                        deidentification_party = source['provenance']['deidentification_party'],
+                        dicom_conversion_by = source['provenance']['dicom_conversion_by']
+                    ),
                     Access='Public',
                     ImageTypes=''
                 )
@@ -257,7 +268,9 @@ def generate_collection_metadata():
                     citation = source['citation'],
                     provenance = dict(
                         data_contributor = source['provenance']['data_contributor'],
-                        source_data_provider = source['provenance']['source_data_provider'],
+                        source_data_provider = ', '.join(source['provenance']['source_data_provider'])
+                             if type(source['provenance']['source_data_provider'])==list \
+                             else source['provenance']['source_data_provider'] ,
                         deidentification_party = source['provenance']['deidentification_party'],
                         dicom_conversion_by = source['provenance']['dicom_conversion_by']
                     ),

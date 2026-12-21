@@ -14,8 +14,8 @@
 # limitations under the License.
 #
 
-# Generate the analysis_results_descriptions table in BQ and PSQL from a
-# spreadsheet in Google Drive
+# Generate the analysis_results_descriptions table in BQ and PSQL from
+# the specified json file
 import settings
 import argparse
 from bq.bq_utilities import json_file_to_bq

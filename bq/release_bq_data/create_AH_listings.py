@@ -13,6 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
+import os
+from os import getenv
 
 # Create Analytics Hub listings for new datasets
 
@@ -23,8 +25,12 @@ from utilities.bq_helpers import create_BQ_dataset
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 from utilities.logging_config import successlogger, errlogger
+import subprocess
 
 if __name__ == '__main__':
+    os.environ["CLOUDSDK_PYTHON"] = "/usr/bin/python"
+
+
     parser = argparse.ArgumentParser()
     parser.add_argument('--idc_icon', default="./idc_icon.png")
     args = parser.parse_args()
@@ -48,7 +54,7 @@ Terms of Use: If you use this dataset, please acknowledge IDC as described in th
     args.display_name = f"NCI Imaging Data Commons Imaging Metadata Catalog v{settings.CURRENT_VERSION}"
     args.dataset = f"projects/{settings.AH_PROJECT}/datasets/idc_v{settings.CURRENT_VERSION}"
     try:
-        client.get_dataset(f"{settings.AH_PROJECT}.idc_v{settings.CURRENT_VERSION}")
+        result = client.get_dataset(f"{settings.AH_PROJECT}.idc_v{settings.CURRENT_VERSION}")
     except NotFound:
         description = f"Imaging Data Commons (IDC) - The Cancer Imaging Archive (TCIA) v{settings.CURRENT_VERSION} data"
         try:

@@ -181,6 +181,7 @@ def check_all_instances_mp(args, max_version=settings.CURRENT_VERSION):
                 errlogger.error(series)
             with open(f"{settings.LOG_DIR}/unfound_series.json") as f:
                 json.dump(unfound_series, f)
+        exit(1)
 
     found_blobs = set(open(args.found_blobs).read().splitlines())
     if not found_blobs or args.find_blobs:
@@ -190,18 +191,18 @@ def check_all_instances_mp(args, max_version=settings.CURRENT_VERSION):
     else:
         progresslogger.info(f'Already have found blobs')
 
-    found_blobs = set(open(args.found_blobs).read().splitlines())
-    if args.find_blobs:
-        progresslogger.info(f'Getting found blobs')
-        get_found_blobs_in_bucket(args, found_series)
-        found_blobs = set(open(args.found_blobs).read().splitlines())
-    else:
-        try:
-            found_blobs = set(open(args.found_blobs).read().splitlines())
-        except:
-            progresslogger.info(f'Getting found blobs')
-            get_found_blobs_in_bucket(args, found_series)
-            found_blobs = set(open(args.found_blobs).read().splitlines())
+    # found_blobs = set(open(args.found_blobs).read().splitlines())
+    # if args.find_blobs:
+    #     progresslogger.info(f'Getting found blobs')
+    #     get_found_blobs_in_bucket(args, found_series)
+    #     found_blobs = set(open(args.found_blobs).read().splitlines())
+    # else:
+    #     try:
+    #         found_blobs = set(open(args.found_blobs).read().splitlines())
+    #     except:
+    #         progresslogger.info(f'Getting found blobs')
+    #         get_found_blobs_in_bucket(args, found_series)
+    #         found_blobs = set(open(args.found_blobs).read().splitlines())
 
     expected_blobs = get_expected_blobs_in_bucket(args, max_version)
 

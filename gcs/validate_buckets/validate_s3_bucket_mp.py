@@ -36,7 +36,7 @@ def get_expected_series_in_bucket(args, max_version):
     client = bigquery.Client()
     query = f"""
         SELECT distinct se_uuid 
-        FROM `idc-dev-etl.idc_v{args.version}_dev.all_joined` aj
+        FROM `idc-dev-etl.idc_v{args.version}_dev.all_joined_public` aj
         WHERE se_rev_idc_version <= {max_version}
         AND {"dev_bucket" if args.dev_or_pub == "dev" else "pub_gcs_bucket"}="{args.bucket}"
         {"" if args.dev_or_pub == "dev" else "AND i_excluded=FALSE"} AND i_redacted=FALSE
@@ -52,7 +52,7 @@ def get_expected_blobs_in_bucket(args, max_version):
     client = bigquery.Client()
     query = f"""
         SELECT distinct concat(se_uuid,'/', i_uuid, '.dcm') as blob_name
-        FROM `idc-dev-etl.idc_v{args.version}_dev.all_joined` aj
+        FROM `idc-dev-etl.idc_v{args.version}_dev.all_joined_public` aj
         WHERE se_rev_idc_version <= {max_version}
         AND {"dev_bucket" if args.dev_or_pub == "dev" else "pub_gcs_bucket"}="{args.bucket}"
         {"" if args.dev_or_pub == "dev" else "AND i_excluded=FALSE"} AND i_redacted=FALSE
@@ -82,7 +82,7 @@ def get_expected_blobs_in_bucket(args, max_version):
 def worker(input, args):
     s3_client = boto3.client('s3', config=Config(signature_version=UNSIGNED))
     paginator = s3_client.get_paginator('list_objects_v2')
-    bucket_name = args.bucket
+    bucket_name = args.s3_bucket
 
     for series_uuids, n in iter(input.get, 'STOP'):
             for series_uuid in series_uuids:
@@ -124,7 +124,7 @@ def worker(input, args):
 def get_found_series_in_bucket(args):
     s3_client = boto3.client('s3', config=Config(signature_version=UNSIGNED))
     paginator = s3_client.get_paginator('list_objects_v2')
-    bucket_name = args.bucket
+    bucket_name = args.s3_bucket
 
     try:
         # Assume we've already got the list of expected series
@@ -202,14 +202,14 @@ def check_all_instances_mp(args, max_version=settings.CURRENT_VERSION):
     expected_series = get_expected_series_in_bucket(args, max_version)
 
     if found_series == expected_series:
-        progresslogger.info(f"Bucket {args.bucket} has the correct set of series")
+        progresslogger.info(f"Bucket {args.s3_bucket} has the correct set of series")
     else:
         errlogger.error(f"Bucket {args.bucket} does not have the correct set of series")
         unexpected_series = list(found_series - expected_series)
         unfound_series = list(expected_series - found_series)
         # Release memory
-        del found_series
-        del expected_series
+        # del found_series
+        # del expected_series
         if unexpected_series:
             unexpected_series.sort()
             errlogger.error(f"Unexpected series in bucket: {len(unexpected_series)}")
@@ -237,7 +237,7 @@ def check_all_instances_mp(args, max_version=settings.CURRENT_VERSION):
 
 
     if found_blobs == expected_blobs:
-        progresslogger.info(f"Bucket {args.bucket} has the correct set of blobs")
+        progresslogger.info(f"Bucket {args.s3_bucket} has the correct set of blobs")
     else:
         errlogger.error(f"Bucket {args.bucket} does not have the correct set of blobs")
         unexpected_blobs = list(found_blobs - expected_blobs)

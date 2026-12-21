@@ -145,6 +145,7 @@ def process_tables(task_queue, args):
                     "dicom_derived_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "original_collections_metadata": "TABLE",
                     "qualitative_measurements": "TABLE",
@@ -160,6 +161,7 @@ def process_tables(task_queue, args):
                         "dicom_derived_all": "TABLE",
                         "dicom_metadata": "TABLE",
                         "dicom_metadata_curated": "TABLE",
+                        "dicom_metadata_curated_series_level": "TABLE",
                         "measurement_groups": "TABLE",
                         "original_collections_metadata": "TABLE",
                         "qualitative_measurements": "TABLE",
@@ -174,6 +176,7 @@ def process_tables(task_queue, args):
                         "dicom_derived_all": "TABLE",
                         "dicom_metadata": "TABLE",
                         "dicom_metadata_curated": "TABLE",
+                        "dicom_metadata_curated_series_level": "TABLE",
                         "measurement_groups": "TABLE",
                         "original_collections_metadata": "TABLE",
                         "qualitative_measurements": "TABLE",
@@ -188,6 +191,7 @@ def process_tables(task_queue, args):
                     "dicom_derived_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
                     "original_collections_metadata": "TABLE",
@@ -203,6 +207,7 @@ def process_tables(task_queue, args):
                     "dicom_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
                     "original_collections_metadata": "TABLE",
@@ -219,6 +224,7 @@ def process_tables(task_queue, args):
                     "dicom_all": "TABLE",
                     "dicom_metadata": "TABLE",
                     "dicom_metadata_curated": "TABLE",
+                    "dicom_metadata_curated_series_level": "TABLE",
                     "dicom_pivot": "TABLE",
                     "measurement_groups": "TABLE",
                     "mutable_metadata": "TABLE",
@@ -248,7 +254,7 @@ def worker(input):
         delete_instances(args, table_ids, version)
 
 if __name__ == '__main__':
-    breakpoint() # This script has not been tested
+    breakpoint() # This script has not been tested. dicom_metadata_curated_series_level needs different handling than the other tables
     version_range = get_version_range()
     parser = argparse.ArgumentParser()
     parser.add_argument('--dev_project', default=settings.DEV_MITIGATION_PROJECT, help="Project containing mitigation dataset")

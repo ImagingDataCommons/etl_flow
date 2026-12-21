@@ -177,11 +177,11 @@ def main():
     pathology_downloads = {k['slug']: k for k in downloads if
                            (type(k['download_type']) == str and k['download_type'] == 'Pathology Images') or
                            ('Pathology Images' in k['download_type'])}
-    collections = query_collection_manager(type="collections")
+    tcia_collections = query_collection_manager(type="collections")
 
     # Find the collection that owns each pathology download
     for p, pdata in pathology_downloads.items():
-        for c in collections:
+        for c in tcia_collections:
             try:
                 if type(c['collection_downloads'])==list and pdata['id'] in c['collection_downloads']:
                     pdata['parent_name'] = c['collection_short_title']
