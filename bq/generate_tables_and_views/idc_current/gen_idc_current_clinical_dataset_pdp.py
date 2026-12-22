@@ -14,24 +14,30 @@
 # limitations under the License.
 #
 
-# This script generates the idc_current_clinical dataset, which is comprised of a view of every table and view in
-# the idc_clinical dataset corresponding to the current IDC data version.
+# This script generates the idc_current_clinical dataset, which consists of a copy of every table and view in
+# the idc_v<version>_clinical dataset corresponding to the current IDC data version.
 import argparse
 import sys
 import settings
-from bq.copy_tables.copy_dataset import copy_dataset
+from bq.copy_tables.copy_dataset_gemini import recreate_and_clone_dataset
 
 
 if __name__ == '__main__':
+    breakpoint()    # Needs testing
     version = settings.CURRENT_VERSION
     parser = argparse.ArgumentParser()
     # parser.add_argument('--version', default=settings.CURRENT_VERSION, help='Current IDC version')
     parser.add_argument('--version', default=version, help='Current IDC version')
-    parser.add_argument('--src_project', default=settings.PDP_PROJECT)
+    parser.add_argument('--src_project', default=settings.DEV_PROJECT)
     parser.add_argument('--trg_project', default=settings.PDP_PROJECT)
     parser.add_argument('--src_dataset', default=f'idc_v{version}_clinical', help='BQ dataset name')
     parser.add_argument('--trg_dataset', default=f'idc_current_clinical', help='Clinical dataset name')
 
     args = parser.parse_args()
     print("{}".format(args), file=sys.stdout)
-    copy_dataset(args)
+    recreate_and_clone_dataset(
+        args.src_project,
+        args.src_dataset,
+        args.trg_project,
+        args.trg_dataset
+    )

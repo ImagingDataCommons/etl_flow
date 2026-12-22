@@ -20,10 +20,11 @@
 import argparse
 import sys
 from python_settings import settings
-from bq.copy_tables.copy_dataset import copy_dataset
+from bq.copy_tables.copy_dataset_gemini import recreate_and_clone_dataset
 
 
 if __name__ == '__main__':
+    breakpoint()    # Needs testing
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', default=settings.CURRENT_VERSION, help='Current IDC version')
     parser.add_argument('--src_project', default=settings.DEV_PROJECT)
@@ -33,4 +34,10 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
     print("{}".format(args), file=sys.stdout)
-    copy_dataset(args)
+    recreate_and_clone_dataset(
+        args.src_project,
+        args.src_dataset,
+        args.trg_project,
+        args.trg_dataset
+    )
+

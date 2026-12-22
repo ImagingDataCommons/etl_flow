@@ -14,30 +14,29 @@
 # limitations under the License.
 #
 
-# Duplicate idc_pdp_staging.idc_vxx dataset o the nci-idc-bigquery-data.idc_vxx
+# Duplicate {settings.PDP_PROJECT}.idc_vxx dataset to the {settings.AH_PROJECT}.idc_vxx dataset
 import settings
 import argparse
 import json
 from utilities.logging_config import successlogger, progresslogger, errlogger
-from bq.copy_tables.copy_dataset import copy_dataset
+from bq.copy_tables.copy_dataset_gemini import recreate_and_clone_dataset
 
 
 if __name__ == '__main__':
-    # (sys.argv)
+    breakpoint()  # Needs testing
     parser = argparse.ArgumentParser()
+    version = settings.CURRENT_VERSION
     parser.add_argument('--version', default=settings.CURRENT_VERSION, help='IDC version number')
-    parser.add_argument('--src_project', default="idc-pdp-staging", help='Project from which tables are copied')
-    parser.add_argument('--trg_project', default="nci-idc-bigquery-data", help='Project to which tables are copied')
-    parser.add_argument('--pub_project', default="nci-idc-bigquery-data", help='Project where public datasets live')
-    parser.add_argument('--table_ids', default={}, help="Copy all tables/views unless this is non-empty. Entries should be like table_name: 'TABLE' or view_name: 'VIEW'")
+    parser.add_argument('--src_project', default=settings.PDP_PROJECT, help='Project from which tables are copied')
+    parser.add_argument('--trg_project', default=settings.AH_PROJECT, help='Project to which tables are copied')
+    parser.add_argument('--src_dataset', default=f'idc_v{version}', help='BQ dataset name')
+    parser.add_argument('--trg_dataset', default=f'idc_v{version}', help='BQ dataset name')
+
     args = parser.parse_args()
-
     progresslogger.info(f'args: {json.dumps(args.__dict__, indent=2)}')
-
-    for src_dataset, table_ids in [
-                (f'idc_v{settings.CURRENT_VERSION}', args.table_ids),
-                # (f'idc_v{settings.CURRENT_VERSION}_clinical', args.clinical_table_ids)
-            ]:
-        args.src_dataset = src_dataset
-        args.trg_dataset = src_dataset
-        copy_dataset(args, table_ids)
+    recreate_and_clone_dataset(
+        args.src_project,
+        args.src_dataset,
+        args.trg_project,
+        args.trg_dataset
+    )

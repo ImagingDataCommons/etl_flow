@@ -20,15 +20,15 @@
 import argparse
 import sys
 import settings
-from bq.copy_tables.copy_dataset import copy_dataset
+from bq.copy_tables.copy_dataset_gemini import recreate_and_clone_dataset
 
 
 if __name__ == '__main__':
+    breakpoint()    # Needs testing
     version = settings.CURRENT_VERSION
     parser = argparse.ArgumentParser()
-    # parser.add_argument('--version', default=settings.CURRENT_VERSION, help='Current IDC version')
     parser.add_argument('--version', default=version, help='Current IDC version')
-    parser.add_argument('--src_project', default=settings.AH_PROJECT)
+    parser.add_argument('--src_project', default=settings.PDP_PROJECT)
     parser.add_argument('--trg_project', default=settings.AH_PROJECT)
     parser.add_argument('--src_dataset', default=f'idc_v{version}', help='BQ dataset name')
     parser.add_argument('--trg_dataset', default=f'idc_current', help='Clinical dataset name')
@@ -36,4 +36,9 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
     print("{}".format(args), file=sys.stdout)
-    copy_dataset(args, table_ids=args.table_ids)
+    recreate_and_clone_dataset(
+        args.src_project,
+        args.src_dataset,
+        args.trg_project,
+        args.trg_dataset
+    )
