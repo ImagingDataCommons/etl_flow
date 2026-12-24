@@ -86,7 +86,7 @@ def del_all_instances(args):
     client = storage.Client()
     bucket = storage.Bucket(client, args.bucket)
 
-    progresslogger.info(f'Deleting bucket {args.bucket}')
+    progresslogger.info(f'Deleting instance in bucket {args.bucket}')
 
     num_processes = args.processes
     processes = []

@@ -33,7 +33,7 @@ if __name__ == '__main__':
     parser.add_argument('--src_bucket', default='idc-open-cr')
     parser.add_argument('--dev_bucket', default='idc-arch-cr')
     parser.add_argument('--dst_bucket', default='idc-arch-cr-prestaging')
-    parser.add_argument("--num_processes", default=1)
+    parser.add_argument("--num_processes", default=8)
     parser.add_argument('--dst_project', default='idc-archive', help='Project of the dst_bucket')
 
     args = parser.parse_args()

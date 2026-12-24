@@ -265,7 +265,7 @@ def main(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', default=settings.CURRENT_VERSION, help='Version to work on')
-    parser.add_argument('--num_processes', default=1)
+    parser.add_argument('--num_processes', default=6)
     parser.add_argument('--dst_project', default='idc-archive', help='Project of the dst_bucket')
     args = parser.parse_args()
 
